@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: file_converter_service
+  main:
+    web-application-type: none
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/file_converter
+    username: converter
+    password: converter_pass
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 5000
+        max.block.ms: 3000
+    consumer:
+      group-id: file-converter-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: pa.chan.file_converter_service.messaging.ConversionRequestEvent
+        spring.json.trusted.packages: pa.chan.file_converter_service.messaging
+    listener:
+      ack-mode: manual_immediate
+
+app:
+  minio:
+    access-key: minioadmin
+    secret-key: minioadmin
+    endpoint: http://localhost:9000
+    default-bucket: files
+    connect-timeout-ms: 5000
+    write-timeout-ms: 15000
+    read-timeout-ms: 15000
+  kafka:
+    topics:
+      conversion-requests: file-conversion-requests
+      conversion-results: file-conversion-results
+  worker:
+    butch-size: 10
+    max-retries: 3
+    processing-timeout: 5m
+    poll-delay-ms: 1000
+    stuck-check-delay-ms: 60000
+  outbox:
+    batch-size: 20
+    send-timeout-ms: 5000
+    max-retries: 100
+    poll-delay-ms: 1000
