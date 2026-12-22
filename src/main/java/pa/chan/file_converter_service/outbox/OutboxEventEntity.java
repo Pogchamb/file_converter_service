@@ -18,10 +18,10 @@ public class OutboxEventEntity {
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "topic", nullable = false, length = 255)
+    @Column(name = "topic", nullable = false)
     private String topic;
 
-    @Column(name = "message_key", nullable = false, length = 255)
+    @Column(name = "message_key", nullable = false)
     private String messageKey;
 
     @Column(name = "payload", nullable = false, columnDefinition = "text")
