@@ -16,7 +16,7 @@ public class KafkaConsumerConfig {
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(
                 (record, exception) -> log.error(
                         "Пропускаем проблемное сообщение Kafka: topic={}, partition={}, offset={}, key={}",
-                        record.topic(), record.partition(), record.offset(), record.key()
+                        record.topic(), record.partition(), record.offset(), record.key(), exception
                 ),
                 new FixedBackOff(1_000L, 3L)
         );

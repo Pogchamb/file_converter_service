@@ -22,7 +22,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import pa.chan.file_converter_service.inbox.InboxEventEntity;
@@ -33,6 +32,7 @@ import pa.chan.file_converter_service.messaging.ConversionResultEvent;
 import pa.chan.file_converter_service.messaging.ConversionStatus;
 import pa.chan.file_converter_service.outbox.OutboxEventEntity;
 import pa.chan.file_converter_service.outbox.OutboxEventRepository;
+import pa.chan.file_converter_service.outbox.OutboxService;
 import pa.chan.file_converter_service.outbox.OutboxStatus;
 import pa.chan.file_converter_service.storage.FileStorageService;
 import tools.jackson.databind.json.JsonMapper;
@@ -55,7 +55,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.testcontainers.shaded.org.awaitility.Awaitility.await;
+import static org.awaitility.Awaitility.await;
 
 @SpringBootTest
 class FileConverterIT {
@@ -63,16 +63,13 @@ class FileConverterIT {
     private static final String REQUEST_TOPIC = "file-conversion-requests";
     private static final String RESULT_TOPIC = "file-conversion-results";
 
-    @Container
     static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine")
             .withDatabaseName("file_converter")
             .withUsername("converter")
             .withPassword("converter_pass");
 
-    @Container
     static final KafkaContainer kafka = new KafkaContainer("apache/kafka:latest");
 
-    @Container
     static final GenericContainer<?> minio = new GenericContainer<>("cgr.dev/chainguard/minio:latest")
             .withExposedPorts(9000)
             .withEnv("MINIO_ROOT_USER", "minioadmin")
@@ -85,6 +82,7 @@ class FileConverterIT {
         kafka.start();
         minio.start();
     }
+
 
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
@@ -120,6 +118,9 @@ class FileConverterIT {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @Autowired
+    private OutboxService outboxService;
 
     @BeforeAll
     static void createKafkaTopics() throws Exception {
@@ -239,13 +240,11 @@ class FileConverterIT {
         UUID eventId = UUID.randomUUID();
         ConversionResultEvent event = ConversionResultEvent.success(
                 eventId, BUCKET, "converted/" + eventId + "/resilient.pdf", Instant.now());
-        String payload = jsonMapper.writeValueAsString(event);
 
         kafka.getDockerClient().pauseContainerCmd(kafka.getContainerId()).exec();
         OutboxEventEntity savedOutbox;
         try {
-            savedOutbox = outboxEventRepository.save(
-                    OutboxEventEntity.createNew(RESULT_TOPIC, eventId.toString(), payload, Instant.now()));
+            savedOutbox = outboxService.createResultEvent(event, Instant.now());
 
             UUID outboxId = savedOutbox.getId();
             await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {

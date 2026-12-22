@@ -52,7 +52,7 @@ public class ConversionDispatcherTest {
         Files.write(OUTPUT_DIR.resolve("cyrillic.pdf"), pdf);
 
         try (PDDocument doc = Loader.loadPDF(pdf)) {
-            assertThat(doc.getNumberOfPages()).isGreaterThan(1);
+            assertThat(doc.getNumberOfPages()).isBetween(2, 10);
             String extracted = new PDFTextStripper().getText(doc);
             assertThat(extracted).contains("Проверка кириллицы");
         }
@@ -103,6 +103,12 @@ public class ConversionDispatcherTest {
 
         byte[] emptyZip = createZip(new ZipEntryData("__MACOSX/._only_trash", "x".getBytes()));
         assertThatThrownBy(() -> dispatcher.convert(emptyZip, "empty.zip"))
+                .isInstanceOf(InvalidFileContentException.class);
+    }
+
+    @Test
+    void shouldFailWithInvalidFileContentExceptionOnCorruptedImage() {
+        assertThatThrownBy(() -> dispatcher.convert("not-an-image".getBytes(StandardCharsets.UTF_8), "broken.png"))
                 .isInstanceOf(InvalidFileContentException.class);
     }
 

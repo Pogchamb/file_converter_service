@@ -1,10 +1,7 @@
 package pa.chan.file_converter_service.outbox;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,6 +10,8 @@ import java.util.UUID;
 @Table(name = "outbox_events")
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OutboxEventEntity {
     @Id
@@ -40,30 +39,4 @@ public class OutboxEventEntity {
 
     @Column(name = "sent_at")
     private Instant sentAt;
-
-    public static OutboxEventEntity createNew(String topic, String messageKey, String payload, Instant now) {
-        OutboxEventEntity entity = new OutboxEventEntity();
-        entity.id = UUID.randomUUID();
-        entity.topic = topic;
-        entity.messageKey = messageKey;
-        entity.payload = payload;
-        entity.status = OutboxStatus.NEW;
-        entity.retryCount = 0;
-        entity.createdAt = now;
-        return entity;
-    }
-
-    public void markSent(Instant now) {
-        this.status = OutboxStatus.SENT;
-        this.sentAt = now;
-    }
-
-    public void incrementRetry() {
-        this.retryCount++;
-    }
-
-    public void markFailed() {
-        this.retryCount++;
-        this.status = OutboxStatus.FAILED;
-    }
 }

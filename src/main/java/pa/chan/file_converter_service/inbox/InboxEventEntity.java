@@ -2,10 +2,7 @@ package pa.chan.file_converter_service.inbox;
 
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -14,6 +11,8 @@ import java.util.UUID;
 @Table(name = "inbox_events")
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InboxEventEntity {
 
@@ -40,34 +39,4 @@ public class InboxEventEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public void markProcessed(Instant now) {
-        this.status = InboxStatus.PROCESSED;
-        this.errorMessage = null;
-        this.updatedAt = now;
-    }
-
-    public void markFailed(String errorMessage, Instant now) {
-        this.status = InboxStatus.FAILED;
-        this.errorMessage = errorMessage;
-        this.updatedAt = now;
-    }
-
-    public void scheduleRetry(String errorMessage, Instant now) {
-        this.retryCount++;
-        this.status = InboxStatus.NEW;
-        this.errorMessage = errorMessage;
-        this.updatedAt = now;
-    }
-
-    public void markFailedAfterRetries(String errorMessage, Instant now) {
-        this.retryCount++;
-        this.status = InboxStatus.FAILED;
-        this.errorMessage = errorMessage;
-        this.updatedAt = now;
-    }
-
-    public void markProcessing(Instant now) {
-        this.status = InboxStatus.PROCESSED;
-        this.updatedAt = now;
-    }
 }

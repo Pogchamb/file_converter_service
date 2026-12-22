@@ -54,7 +54,7 @@ public class TxtFileConverter implements BaseFileConverter {
             float maxLineWidth = pageWidth - 2 * MARGIN;
 
             List<String> wrappedLines = wrapText(text, font, maxLineWidth);
-            int linesPerPage = Math.min(1, (int) ((pageHeight - 2 * MARGIN) / LINE_HEIGHT));
+            int linesPerPage = Math.max(1, (int) ((pageHeight - 2 * MARGIN) / LINE_HEIGHT));
 
             for (int start = 0; start < wrappedLines.size(); start += linesPerPage) {
                 int end = Math.min(start + linesPerPage, wrappedLines.size());

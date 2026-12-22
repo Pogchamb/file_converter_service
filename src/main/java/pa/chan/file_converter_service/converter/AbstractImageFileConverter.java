@@ -5,6 +5,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import pa.chan.file_converter_service.exception.InvalidFileContentException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -35,13 +36,13 @@ public abstract class AbstractImageFileConverter implements BaseFileConverter {
             float y = (pageHeight - drawHeight) / 2f;
 
             try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
-                stream.drawImage(image, x, y, maxWidth, maxHeight);
+                stream.drawImage(image, x, y, drawWidth, drawHeight);
             }
 
             document.save(out);
             return out.toByteArray();
         } catch (IOException | IllegalArgumentException e) {
-            throw new RuntimeException(e);
+            throw new InvalidFileContentException("Ошибка конвертации изображения: " + fileName, e);
         }
     }
 }

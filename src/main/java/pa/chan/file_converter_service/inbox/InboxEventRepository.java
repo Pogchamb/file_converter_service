@@ -25,21 +25,20 @@ public interface InboxEventRepository extends JpaRepository<InboxEventEntity, UU
     );
 
     @Query(value = """
-                SELECT * FROM inbox_events
-                WHERE status = 'NEW'
-                order by created_at ASC 
-                LIMIT :bunchSize
-                FOR UPDATE SKIP LOCKED  
+            SELECT * FROM inbox_events
+            WHERE status = 'NEW'
+            order by created_at
+            LIMIT :batchSize
             """, nativeQuery = true)
-    List<InboxEventEntity> findNewBunchForUpdate(@Param("bunchSize") int bunchSize);
+    List<InboxEventEntity> findNewBatch(@Param("batchSize") int batchSize);
 
-    @Modifying
+
     @Query(value = """
-                UPDATE inbox_events
-                SET status = 'NEW', updated_at = :now
+                SELECT * FROM inbox_events
                 WHERE status = 'PROCESSING' AND updated_at < :threshold
+                ORDER BY updated_at
             """, nativeQuery = true)
-    int releaseStuckEvents(@Param("threshold") Instant threshold, @Param("now") Instant now);
+    List<InboxEventEntity> findStuckProcessing(@Param("threshold") Instant threshold);
 
 
     default InboxEventEntity findEventByIdOrThrow(UUID eventId) {

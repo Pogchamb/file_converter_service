@@ -12,10 +12,14 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEventEntity, 
     @Query(value = """
                 SELECT * FROM outbox_events
                 WHERE status = 'NEW'
-                ORDER BY created_at ASC 
+                ORDER BY created_at
                 LIMIT :batchSize
-                FOR UPDATE SKIP LOCKED
             """, nativeQuery = true)
-    List<OutboxEventEntity> findNewBatchForUpdate(@Param("batchSize") int batchSize);
+    List<OutboxEventEntity> findNewBatch(@Param("batchSize") int batchSize);
+
+    default OutboxEventEntity findEventByIdOrThrow(UUID outboxId) {
+        return findById(outboxId)
+                .orElseThrow(() -> new IllegalStateException("Запись Outbox не найдена: " + outboxId));
+    }
 
 }

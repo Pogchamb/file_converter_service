@@ -3,7 +3,10 @@ spring:
     name: file_converter_service
   main:
     web-application-type: none
-
+  task:
+    scheduling:
+      pool:
+        size: 4
   datasource:
     url: jdbc:postgresql://localhost:5432/file_converter
     username: converter
@@ -57,7 +60,7 @@ app:
       conversion-requests: file-conversion-requests
       conversion-results: file-conversion-results
   worker:
-    butch-size: 10
+    batch-size: 10
     max-retries: 3
     processing-timeout: 5m
     poll-delay-ms: 1000
