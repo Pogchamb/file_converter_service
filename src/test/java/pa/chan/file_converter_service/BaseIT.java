@@ -69,6 +69,7 @@ public abstract class BaseIT {
         registry.add("app.worker.poll-delay-ms", () -> "200");
         registry.add("app.outbox.poll-delay-ms", () -> "200");
         registry.add("app.outbox.send-timeout-ms", () -> "2000");
+        registry.add("eureka.client.enabled", () -> "false");
     }
 
     @Autowired

@@ -1,8 +1,8 @@
+server:
+  port: ${SERVER_PORT:8081}
 spring:
   application:
-    name: file_converter_service
-  main:
-    web-application-type: none
+    name: file-converter-service
   task:
     scheduling:
       pool:
@@ -46,6 +46,16 @@ spring:
     listener:
       ack-mode: manual_immediate
 
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.uuid}
+
 app:
   minio:
     access-key: minioadmin
@@ -70,3 +80,10 @@ app:
     send-timeout-ms: 5000
     max-retries: 100
     poll-delay-ms: 1000
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
